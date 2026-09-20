@@ -1,0 +1,22 @@
+info:
+  name: join_room
+  type: websocket
+  seq: 1
+
+websocket:
+  url: ws://localhost:3000/rooms/join
+  message:
+    - title: message 1
+      selected: false
+      message:
+        type: json
+        data: |-
+          {
+            "roomId":"YPMHHMVWOIQUKPP543GXTVLO5F",
+            "username": "joe"
+          }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0
