@@ -124,6 +124,26 @@ func (rm *RoomManager) getRoom(roomId string) (*Room, error) {
 	return room, nil
 }
 
+func (rm *RoomManager) getAllRoom(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		return
+	}
+	rooms := make([]RoomResponse, 0)
+
+	for _, room := range rm.rooms {
+		room.Lock()
+
+		rooms = append(rooms, RoomResponse{
+			RoomID:      room.roomId,
+			MemberCount: len(room.members),
+		})
+
+		room.Unlock()
+	}
+
+	WriteJSON(w, http.StatusOK, Response{"rooms fetched successfully", rooms})
+}
+
 func (rm *RoomManager) joinRoom(w http.ResponseWriter, r *http.Request) {
 
 	conn, err := upgradeConnection(w, r)

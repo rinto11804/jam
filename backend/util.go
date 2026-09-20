@@ -15,6 +15,11 @@ type JoinRoomRequest struct {
 	Username string `json:"username"`
 }
 
+type RoomResponse struct {
+	RoomID      string `json:"roomId"`
+	MemberCount int    `json:"memberCount"`
+}
+
 func WriteJSON(w http.ResponseWriter, status int, res Response) error {
 	w.Header().Add("Content-Type", "application/json")
 	w.WriteHeader(status)

@@ -45,6 +45,7 @@ func (a App) RegisterRoutes() {
 
 	manager := NewRoomManager()
 
+	a.mux.HandleFunc("/rooms", manager.getAllRoom)
 	a.mux.HandleFunc("/rooms/{username}", manager.createRoom)
 	a.mux.HandleFunc("/rooms/join", manager.joinRoom)
 }
