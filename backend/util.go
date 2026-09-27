@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/gorilla/websocket"
 )
 
 type Response struct {
@@ -28,4 +30,8 @@ func WriteJSON(w http.ResponseWriter, status int, res Response) error {
 		return err
 	}
 	return nil
+}
+
+func WriteWSJson(conn *websocket.Conn, data any) {
+	conn.WriteJSON(data)
 }
