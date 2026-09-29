@@ -1,4 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useSocket } from "../hooks/use-websocket";
+import { WEBSOCKET_URL } from "../utils/constants";
+import { useNavigate } from "react-router";
 
 interface JoinRoomFormProps {
     setError: (error: string) => void
@@ -8,9 +11,9 @@ interface JoinRoomFormProps {
 export default function JoinRoomForm({ setError, selectedRoomId }: JoinRoomFormProps) {
 
     const [username, setUsername] = useState("")
-    const socket = useRef<WebSocket | null>(null);
-
     const roomId = selectedRoomId;
+    const { connect } = useSocket()
+    const navigate = useNavigate()
 
     function joinRoom() {
         const selectedRoomId = roomId.trim();
@@ -27,49 +30,10 @@ export default function JoinRoomForm({ setError, selectedRoomId }: JoinRoomFormP
 
         setError("");
 
-        if (socket.current) {
-            socket.current.close();
-        }
 
-        const ws = new WebSocket(
-            "ws://localhost:3000/rooms/join"
-        );
+        connect(new WebSocket(WEBSOCKET_URL), selectedRoomId, username)
 
-        ws.onopen = () => {
-            console.log("WebSocket connected");
-
-            ws.send(
-                JSON.stringify({
-                    roomId: selectedRoomId,
-                    username,
-                })
-            );
-
-            socket.current = ws
-        };
-
-        ws.onmessage = (event) => {
-            console.log("WebSocket message:", event.data);
-
-            try {
-                const message = JSON.parse(event.data);
-
-                console.log("Parsed message:", message);
-            } catch {
-                console.log("Raw message:", event.data);
-            }
-        };
-
-        ws.onerror = (event) => {
-            console.error("WebSocket error:", event);
-
-            setError("WebSocket connection failed.");
-        };
-
-        ws.onclose = () => {
-            console.log("WebSocket disconnected");
-            socket.current = socket.current === ws ? null : socket.current
-        };
+        navigate("/room")
     }
 
     return (

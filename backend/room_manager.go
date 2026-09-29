@@ -115,3 +115,7 @@ func (rm *RoomManager) joinRoom(w http.ResponseWriter, r *http.Request) {
 	room.joinMember(member)
 	log.Println("member joined the room")
 }
+
+func (rm *RoomManager) handleGame(w http.ResponseWriter, r *http.Request) {
+
+}

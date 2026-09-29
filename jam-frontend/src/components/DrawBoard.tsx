@@ -1,19 +1,21 @@
 import { useRef } from 'react'
-import { Quickdraw } from '@quickdrawjs/react'
+import { Quickdraw, Store, type QuickdrawRef } from '@quickdrawjs/react'
 import '@quickdrawjs/core/quickdraw.css'
+import { useSocket } from '../hooks/use-websocket'
 
 export default function DrawBoard() {
 
-    const ref = useRef(null)
+    const board = useRef<QuickdrawRef>(null)
+    const { sendMessage } = useSocket()
 
     return (
         <>
-            <div style={{ position: 'fixed', inset: 0 }}>
+            <div style={{ display: 'flex', width: '100%', height: "70vh" }}>
                 <Quickdraw
-                    ref={ref}
+                    ref={board}
                     autoFit
                     grid='dots'
-                    onChange={(diff, source, editor) => console.log(diff)}
+                    onChange={(diff, source) => source === 'user' && sendMessage(diff)}
                 />
             </div>
         </>

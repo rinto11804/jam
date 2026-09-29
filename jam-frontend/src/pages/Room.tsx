@@ -2,8 +2,8 @@ import DrawBoard from "../components/DrawBoard";
 
 export default function Room() {
     return (
-        <main className="room">
+        <section className="room">
             <DrawBoard />
-        </main>
+        </section>
     );
 }
