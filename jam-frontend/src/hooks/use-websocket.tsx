@@ -1,8 +1,7 @@
-import { createContext, useContext, useRef, type PropsWithChildren } from "react";
-
+import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
 
 interface WebSocketContextProps {
-    socket: WebSocket | null
+    socket: React.RefObject<WebSocket | null>
     connect: (ws: WebSocket, roomId: string, username: string) => void
     sendMessage: (message: any) => void
 }
@@ -31,6 +30,8 @@ export function WebSocketProvider({ children }: WebsocketProviderProps) {
 
         };
 
+
+
         ws.onerror = (event) => {
             console.error("WebSocket error:", event);
         };
@@ -46,10 +47,12 @@ export function WebSocketProvider({ children }: WebsocketProviderProps) {
         }
     }
 
+
     const ws = {
-        socket: socket.current,
+        socket: socket,
         connect,
-        sendMessage
+        sendMessage,
+        close
     }
 
 

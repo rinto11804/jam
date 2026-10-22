@@ -13,7 +13,31 @@ type RoomManager struct {
 
 func NewRoomManager() *RoomManager {
 	return &RoomManager{
-		rooms: make(map[string]*Room),
+		rooms: make(map[string]*Room)}
+}
+
+func (rm *RoomManager) runRoom(roomId string) {
+	for {
+
+		room, ok := rm.rooms[roomId]
+		if !ok {
+			log.Printf("room %q not found", roomId)
+			return
+		}
+
+		if len(room.members) == 0 {
+			return
+		}
+
+		select {
+		case broadcast := <-room.broadcast:
+			for _, m := range room.members {
+				if m.id == broadcast.MemberId {
+					continue
+				}
+				m.send <- broadcast
+			}
+		}
 	}
 }
 
@@ -22,12 +46,11 @@ func (rm *RoomManager) createRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	username := r.PathValue("username")
+	_ = r.PathValue("username") // TODO: use this username
 
 	roomId := rand.Text()
 
 	room := newRoom(roomId)
-	room.addOwner(username)
 
 	if _, ok := rm.rooms[roomId]; !ok {
 		rm.rooms[roomId] = room
@@ -83,39 +106,36 @@ func (rm *RoomManager) joinRoom(w http.ResponseWriter, r *http.Request) {
 			"failed to upgrade websocket connection",
 			err,
 		})
-		return
 	}
 
 	joinRoomRequest := new(JoinRoomRequest)
 
 	if err := conn.ReadJSON(joinRoomRequest); err != nil {
-		// WriteJSON(w, http.StatusBadRequest, Response{
-		// 	"failed to parse the request body",
-		// 	nil,
-		// })
-		log.Fatal("failed to parse the request body")
-		return
+		WriteJSON(w, http.StatusBadRequest, Response{
+			"failed parse join request",
+			err,
+		})
 	}
 
 	room, err := rm.getRoom(joinRoomRequest.RoomId)
 	if err != nil {
-		// 	WriteJSON(w, http.StatusBadRequest, Response{
-		// 		"failed to get the room",
-		// 		nil,
-		// 	})
 		log.Fatal("failed to get the room")
-		return
+		WriteJSON(w, http.StatusBadRequest, Response{
+			"failed to get the room",
+			nil,
+		})
 	}
 
 	member := NewMember(room, &RegisterMessage{joinRoomRequest.Username}, conn)
-	if room.isOwner(joinRoomRequest.Username) {
-		room.setOwnerConn(conn)
-	}
 
 	room.joinMember(member)
+
+	if len(room.members) == 1 {
+		go rm.runRoom(room.roomId)
+	}
+
 	log.Println("member joined the room")
-}
 
-func (rm *RoomManager) handleGame(w http.ResponseWriter, r *http.Request) {
-
+	go member.readMessage()
+	go member.sendMessage()
 }

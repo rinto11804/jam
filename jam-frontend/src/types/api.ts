@@ -6,3 +6,10 @@ export interface ApiResponse<T> {
 export interface CreateRoomResponse {
     roomId: string;
 }
+
+
+export interface MessageResponse {
+    clientId: string;
+    messageType: string;
+    message: any;
+}

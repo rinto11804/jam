@@ -16,5 +16,5 @@ type RegisterMessage struct {
 type Message struct {
 	MemberId    string      `json:"clientId"`
 	MessageType MessageType `json:"messageType"`
-	Message     string      `json:"message"`
+	Message     any         `json:"message"`
 }

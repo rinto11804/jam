@@ -30,10 +30,17 @@ export default function JoinRoomForm({ setError, selectedRoomId }: JoinRoomFormP
 
         setError("");
 
+        try {
+            connect(
+                new WebSocket(WEBSOCKET_URL),
+                selectedRoomId,
+                username,
+            )
+            navigate("/room")
+        } catch (err) {
+            setError("failed to join member")
+        }
 
-        connect(new WebSocket(WEBSOCKET_URL), selectedRoomId, username)
-
-        navigate("/room")
     }
 
     return (

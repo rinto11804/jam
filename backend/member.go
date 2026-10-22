@@ -27,11 +27,12 @@ func NewMember(room *Room, registerMsg *RegisterMessage, conn *websocket.Conn) *
 
 func (m *Member) readMessage() error {
 	for {
-		_, msg, err := m.conn.ReadMessage()
+		var msg any
+		err := m.conn.ReadJSON(&msg)
 		if err != nil {
 			return err
 		}
-		m.room.broadcast <- Message{m.id, Broadcast, string(msg)}
+		m.room.broadcast <- Message{m.id, Broadcast, msg}
 	}
 }
 

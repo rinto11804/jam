@@ -1,12 +1,26 @@
-import { useRef } from 'react'
-import { Quickdraw, Store, type QuickdrawRef } from '@quickdrawjs/react'
+import { useEffect, useRef } from 'react'
+import { Quickdraw, type QuickdrawRef } from '@quickdrawjs/react'
 import '@quickdrawjs/core/quickdraw.css'
 import { useSocket } from '../hooks/use-websocket'
+
 
 export default function DrawBoard() {
 
     const board = useRef<QuickdrawRef>(null)
-    const { sendMessage } = useSocket()
+    const { socket, sendMessage } = useSocket()
+
+    useEffect(() => {
+        function readMessage() {
+            if (!socket.current) return
+            socket.current.onmessage = (event) => {
+                const data = JSON.parse(event.data)
+                board.current?.editor?.store.applyDiff(data.message, "remote")
+            }
+        }
+
+        readMessage()
+    }, [socket])
+
 
     return (
         <>

@@ -42,10 +42,10 @@ func checkHealth(w http.ResponseWriter, r *http.Request) {
 
 func (a App) RegisterRoutes() {
 	a.mux.HandleFunc("/health", checkHealth)
-
 	manager := NewRoomManager()
 
 	a.mux.HandleFunc("/rooms", manager.getAllRoom)
 	a.mux.HandleFunc("/rooms/{username}", manager.createRoom)
-	a.mux.HandleFunc("/rooms/join", manager.joinRoom)
+	a.mux.HandleFunc("/ws", manager.joinRoom)
+
 }
