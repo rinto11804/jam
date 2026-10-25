@@ -28,6 +28,7 @@ export default function DrawBoard() {
                 <Quickdraw
                     ref={board}
                     autoFit
+                    watermark={false}
                     grid='dots'
                     onChange={(diff, source) => source === 'user' && sendMessage(diff)}
                 />

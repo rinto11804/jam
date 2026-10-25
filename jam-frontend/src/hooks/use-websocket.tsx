@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { createContext, useContext, useRef, type PropsWithChildren } from "react";
 
 interface WebSocketContextProps {
     socket: React.RefObject<WebSocket | null>
@@ -30,15 +30,18 @@ export function WebSocketProvider({ children }: WebsocketProviderProps) {
 
         };
 
-
-
         ws.onerror = (event) => {
             console.error("WebSocket error:", event);
         };
 
-        ws.onclose = () => {
+    }
+
+    const close = () => {
+        if (!socket.current || socket.current.readyState != WebSocket.CLOSED) return
+        socket.current.onclose = () => {
             console.log("WebSocket disconnected");
         };
+
     }
 
     const sendMessage = (data: any) => {
@@ -49,7 +52,7 @@ export function WebSocketProvider({ children }: WebsocketProviderProps) {
 
 
     const ws = {
-        socket: socket,
+        socket,
         connect,
         sendMessage,
         close

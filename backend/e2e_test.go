@@ -23,7 +23,7 @@ type CreateRoomResponse struct {
 	Data    RoomCreateResponse `json:"data"`
 }
 
-func TestE2E(t *testing.T) {
+func TestCmdBroadcast(t *testing.T) {
 	client := http.Client{}
 	CREATE_ROOM := ROOMS + "/joe"
 	res, err := client.Post(CREATE_ROOM, "application/json", nil)
@@ -52,11 +52,33 @@ func TestE2E(t *testing.T) {
 		t.Errorf("failed to connect to the ws connection %v", err.Error())
 	}
 
+	defer conn.Close()
+
+	conn2, _, err := dialer.Dial("ws://localhost:3000/ws", nil)
+
+	if err != nil {
+		t.Errorf("failed to connect to the ws connection %v", err.Error())
+	}
+
+	defer conn2.Close()
+
 	if err := conn.WriteJSON(JoinRoomRequest{RoomId: roomId, Username: "joe"}); err != nil {
-		t.Error("failed to sent join request")
+		t.Error("failed to sent join request from connection 1")
+	}
+
+	if err := conn2.WriteJSON(JoinRoomRequest{RoomId: roomId, Username: "doe"}); err != nil {
+		t.Error("failed to sent join request from connection 2")
 	}
 
 	for range 5 {
 		conn.WriteJSON(map[string]any{"x": 1, "y": 10})
 	}
+
+	for range 5 {
+		var msg map[string]any
+		conn2.ReadJSON(&msg)
+
+		t.Errorf("expected %#v", msg)
+	}
+
 }

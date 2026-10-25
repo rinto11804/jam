@@ -17,28 +17,28 @@ func NewRoomManager() *RoomManager {
 }
 
 func (rm *RoomManager) runRoom(roomId string) {
+	room, ok := rm.rooms[roomId]
+	if !ok {
+		log.Printf("room %q not found", roomId)
+		return
+	}
+
+	if len(room.members) == 0 {
+		return
+	}
+
+	room.roomState = Running
+
 	for {
-
-		room, ok := rm.rooms[roomId]
-		if !ok {
-			log.Printf("room %q not found", roomId)
-			return
-		}
-
-		if len(room.members) == 0 {
-			return
-		}
-
-		select {
-		case broadcast := <-room.broadcast:
-			for _, m := range room.members {
-				if m.id == broadcast.MemberId {
-					continue
-				}
-				m.send <- broadcast
+		broadcast := <-room.broadcast
+		for _, m := range room.members {
+			if m.id == broadcast.MemberId {
+				continue
 			}
+			m.send <- broadcast
 		}
 	}
+
 }
 
 func (rm *RoomManager) createRoom(w http.ResponseWriter, r *http.Request) {
@@ -130,7 +130,7 @@ func (rm *RoomManager) joinRoom(w http.ResponseWriter, r *http.Request) {
 
 	room.joinMember(member)
 
-	if len(room.members) == 1 {
+	if room.roomState != Running {
 		go rm.runRoom(room.roomId)
 	}
 

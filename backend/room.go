@@ -7,8 +7,16 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+type RoomState string
+
+const (
+	Running  RoomState = "RUNNING"
+	Inactive RoomState = "INACTIVE"
+)
+
 type Room struct {
 	sync.Mutex
+	roomState   RoomState
 	roomId      string
 	members     map[string]*Member
 	broadcast   chan Message
@@ -20,6 +28,7 @@ func newRoom(roomId string) *Room {
 		roomId:      roomId,
 		members:     make(map[string]*Member),
 		broadcast:   make(chan Message),
+		roomState:   Inactive,
 		playerQueue: NewPlayerQueue(),
 	}
 }
@@ -67,12 +76,3 @@ func (r *Room) addMember(username string, conn *websocket.Conn) error {
 func (r *Room) electDrawer() *Member {
 	return r.playerQueue.getNextPlayer()
 }
-
-/*
-Game plan:
-timer for around 10mins session in which multiple members plays
-Select drawer
-Drawer choose a word from set of three or four
-Drawer starts drawing
-other players guess the word
-*/
