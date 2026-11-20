@@ -13,7 +13,8 @@ type RoomManager struct {
 
 func NewRoomManager() *RoomManager {
 	return &RoomManager{
-		rooms: make(map[string]*Room)}
+		rooms: make(map[string]*Room),
+	}
 }
 
 func (rm *RoomManager) runRoom(roomId string) {
@@ -29,13 +30,24 @@ func (rm *RoomManager) runRoom(roomId string) {
 
 	room.roomState = Running
 
-	for {
-		broadcast := <-room.broadcast
-		for _, m := range room.members {
-			if m.id == broadcast.MemberId {
-				continue
+	for message := range room.messageChannel {
+		switch message.MessageType {
+
+		case TimerEnd:
+			for _, m := range room.members {
+				m.send <- message
 			}
-			m.send <- broadcast
+		case TimerStart:
+			for _, m := range room.members {
+				m.send <- message
+			}
+		case Broadcast:
+			for _, m := range room.members {
+				if m.id == message.MemberId {
+					continue
+				}
+				m.send <- message
+			}
 		}
 	}
 
@@ -45,9 +57,6 @@ func (rm *RoomManager) createRoom(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		return
 	}
-
-	_ = r.PathValue("username") // TODO: use this username
-
 	roomId := rand.Text()
 
 	room := newRoom(roomId)

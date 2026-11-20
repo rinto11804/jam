@@ -3,7 +3,7 @@ import type { Room } from "../types/room";
 import { BASE_URL } from "../utils/constants";
 
 export async function getRooms() {
-    const res = await fetch(`${BASE_URL}/rooms`);
+    const res = await fetch(`${BASE_URL}/rooms/all`);
 
     if (!res.ok) {
         throw new Error("failed to get the rooms")
@@ -16,9 +16,9 @@ export async function getRooms() {
     return Object.values(rooms)
 }
 
-export async function createRoomByUsername(username: string) {
+export async function createRoomByUsername() {
     const res = await fetch(
-        `${BASE_URL}/rooms/${encodeURIComponent(username)}`,
+        `${BASE_URL}/rooms`,
         {
             method: "POST",
         }

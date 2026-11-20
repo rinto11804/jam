@@ -4,6 +4,7 @@ interface WebSocketContextProps {
     socket: React.RefObject<WebSocket | null>
     connect: (ws: WebSocket, roomId: string, username: string) => void
     sendMessage: (message: any) => void
+    close: () => void;
 }
 
 

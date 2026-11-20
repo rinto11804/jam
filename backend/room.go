@@ -16,21 +16,26 @@ const (
 
 type Room struct {
 	sync.Mutex
-	roomState   RoomState
-	roomId      string
-	members     map[string]*Member
-	broadcast   chan Message
-	playerQueue *PlayerQueue
+	roomState      RoomState
+	roomId         string
+	members        map[string]*Member
+	messageChannel chan Message
+	playerQueue    *PlayerQueue
+	game           *GameState
 }
 
 func newRoom(roomId string) *Room {
-	return &Room{
-		roomId:      roomId,
-		members:     make(map[string]*Member),
-		broadcast:   make(chan Message),
-		roomState:   Inactive,
-		playerQueue: NewPlayerQueue(),
+	room := &Room{
+		roomId:         roomId,
+		members:        make(map[string]*Member),
+		messageChannel: make(chan Message),
+		roomState:      Inactive,
+		playerQueue:    NewPlayerQueue(),
 	}
+
+	room.game = NewGameState(GameDuration, room.playerQueue, room)
+
+	return room
 }
 
 func (r *Room) joinMember(m *Member) {
@@ -71,8 +76,4 @@ func (r *Room) addMember(username string, conn *websocket.Conn) error {
 	}
 
 	return nil
-}
-
-func (r *Room) electDrawer() *Member {
-	return r.playerQueue.getNextPlayer()
 }

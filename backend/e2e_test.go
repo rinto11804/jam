@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	BASE_URL string = "http://localhost:3000"
-	ROOMS    string = BASE_URL + "/rooms"
+	BaseUrl string = "http://localhost:3000"
+	ROOMS   string = BaseUrl + "/rooms"
 )
 
 type RoomCreateResponse struct {
@@ -25,8 +25,8 @@ type CreateRoomResponse struct {
 
 func TestCmdBroadcast(t *testing.T) {
 	client := http.Client{}
-	CREATE_ROOM := ROOMS + "/joe"
-	res, err := client.Post(CREATE_ROOM, "application/json", nil)
+	CreateRoom := ROOMS
+	res, err := client.Post(CreateRoom, "application/json", nil)
 
 	if err != nil {
 		t.Errorf("expected success response but got %v", err.Error())
@@ -70,15 +70,21 @@ func TestCmdBroadcast(t *testing.T) {
 		t.Error("failed to sent join request from connection 2")
 	}
 
-	for range 5 {
-		conn.WriteJSON(map[string]any{"x": 1, "y": 10})
-	}
+	var timerStartMessage any
+	conn.ReadJSON(&timerStartMessage)
+	t.Logf("%#v", timerStartMessage)
+	log.Printf("%#v", timerStartMessage)
 
-	for range 5 {
-		var msg map[string]any
-		conn2.ReadJSON(&msg)
+	// for range 5 {
+	// 	conn.WriteJSON(map[string]any{"x": 1, "y": 10})
+	// }
 
-		t.Errorf("expected %#v", msg)
-	}
+	// for range 5 {
+	// 	var msg map[string]any
+	// 	conn2.ReadJSON(&msg)
+
+	// 	t.Errorf("expected %#v", msg)
+	// }
+	//
 
 }

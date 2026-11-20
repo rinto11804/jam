@@ -14,7 +14,8 @@ export default function DrawBoard() {
             if (!socket.current) return
             socket.current.onmessage = (event) => {
                 const data = JSON.parse(event.data)
-                board.current?.editor?.store.applyDiff(data.message, "remote")
+                console.log(data.content)
+                board.current?.editor?.store.applyDiff(data.content, "remote")
             }
         }
 

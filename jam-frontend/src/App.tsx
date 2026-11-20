@@ -2,8 +2,6 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import "./App.css";
 import { Home } from "./pages/Home";
 import Room from "./pages/Room";
-import { WebSocketProvider } from "./hooks/use-websocket";
-import { WEBSOCKET_URL } from "./utils/constants";
 
 const router = createBrowserRouter([
   {
@@ -11,7 +9,7 @@ const router = createBrowserRouter([
     element: <Home />,
   },
   {
-    path: "/room",
+    path: "/room/:roomId",
     element: <Room />,
   },
 ]);

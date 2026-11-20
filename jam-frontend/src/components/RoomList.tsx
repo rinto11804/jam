@@ -30,106 +30,33 @@ export default function RoomList({ selectRoom }: RoomListProps) {
 
 
     return (
-        <section className="rooms-section">
+        <section className="card">
+            <div className="table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SI.no</th>
+                            <th>Room Id</th>
+                            <th>Member Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
 
-            <div className="section-header">
+                        {rooms.map((room, index) => (
+                            <tr key={room.roomId}>
+                                <td>{index + 1}</td>
+                                <td>{room.roomId}</td>
+                                <td><span className="badge" data-variant="success">{room.memberCount}</span></td>
+                                <td>
+                                    <button onClick={() => selectRoom(room.roomId)}>Select</button>
+                                </td>
+                            </tr>
+                        ))
+                        }
 
-                <div>
-                    <h2>Available Rooms</h2>
-
-                    <p>
-                        Select an active room to join.
-                    </p>
-                </div>
-
-                <button
-                    className="button button-secondary"
-                    onClick={getRoomList}
-                    disabled={isLoading}
-                >
-                    {isLoading
-                        ? "Loading..."
-                        : "Refresh"}
-                </button>
-
+                    </tbody>
+                </table>
             </div>
-
-            <div className="rooms">
-
-
-
-                {isLoading && (
-                    <div className="empty-state">
-                        <p>Loading rooms...</p>
-                    </div>
-                )}
-
-
-                {!isLoading &&
-                    rooms.length === 0 && (
-                        <div className="empty-state">
-
-                            <span>✦</span>
-
-                            <p>
-                                No active rooms
-                            </p>
-
-                            <small>
-                                Create a room to get started.
-                            </small>
-
-                        </div>
-                    )}
-
-
-                {!isLoading &&
-                    rooms.map((room) => (
-
-                        <div
-                            className="room-card"
-                            key={room.roomId}
-                        >
-
-                            <div className="room-info">
-
-                                <span className="room-status">
-                                    ● Active
-                                </span>
-
-                                <h3>
-                                    {room.roomId}
-                                </h3>
-
-                                {room.memberCount !==
-                                    undefined && (
-                                        <p>
-                                            {room.memberCount}{" "}
-                                            participant
-                                            {room.memberCount === 1
-                                                ? ""
-                                                : "s"}
-                                        </p>
-                                    )}
-
-                            </div>
-
-                            <button
-                                className="button button-secondary"
-                                onClick={() => {
-                                    selectRoom("")
-                                    selectRoom(room.roomId)
-                                }}
-                            >
-                                Select
-                            </button>
-
-                        </div>
-
-                    ))}
-
-            </div>
-
         </section >
 
     )

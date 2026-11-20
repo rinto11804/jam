@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@knadh/oat": "^1.1.0",
     "@quickdrawjs/core": "^0.2.0",
     "@quickdrawjs/react": "^0.2.0",
     "react": "^19.2.8",

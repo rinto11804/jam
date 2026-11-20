@@ -32,7 +32,7 @@ func (m *Member) readMessage() error {
 		if err != nil {
 			return err
 		}
-		m.room.broadcast <- Message{m.id, Broadcast, msg}
+		m.room.messageChannel <- Message{m.id, Broadcast, msg}
 	}
 }
 
